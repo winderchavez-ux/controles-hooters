@@ -330,7 +330,7 @@ function openChequeo(areaKey) {
     }
     
     const container = document.getElementById('line-items-container');
-    container.innerHTML = "";
+    container.innerHTML = `<label class="na-area"><input type="checkbox" id="area-na" onchange="toggleAreaNA(this.checked)"> Esta área NO APLICA en esta tienda</label>`;
     
     if (data.hasTemp) {
         container.innerHTML += `<div class="checklist-item" style="border-color: var(--primary-color);">
@@ -353,6 +353,7 @@ function openChequeo(areaKey) {
                     <div class="toggle-group">
                         <button type="button" class="toggle-btn btn-yes" onclick="setToggle(${index}, true, this)">SÍ</button>
                         <button type="button" class="toggle-btn btn-no" onclick="setToggle(${index}, false, this)">NO</button>
+                        <button type="button" class="toggle-btn btn-na" onclick="setToggle(${index}, 'NA', this)">N/A</button>
                         <input type="hidden" id="check-val-${index}" required>
                     </div>
                 </div>
@@ -361,6 +362,20 @@ function openChequeo(areaKey) {
                 </div>
             </div>`;
     });
+}
+
+function toggleAreaNA(marcado) {
+    const data = chequeoData[currentAreaKey]; if (!data) return;
+    if (!marcado) { openChequeo(currentAreaKey); return; }
+    document.querySelectorAll('#line-items-container .checklist-item').forEach(el => { el.style.display = 'none'; });
+    const t = document.getElementById('chequeo-temp-val');
+    if (t) { t.value = ''; t.removeAttribute('required'); }
+    for (let i = 0; i < data.items.length; i++) {
+        document.getElementById('check-val-' + i).value = 'NA';
+        document.getElementById('obs-cont-' + i).classList.remove('show');
+        const ot = document.getElementById('obs-text-' + i); ot.removeAttribute('required'); ot.value = '';
+    }
+    updateChequeoNovedad();
 }
 
 function updateChequeoNovedad() {
@@ -380,16 +395,18 @@ function updateChequeoNovedad() {
     (tempMal || hayNo) ? g.setAttribute('required','true') : (g.removeAttribute('required'), g.value='');
 }
 
-function setToggle(index, isYes, btnItem) {
+function setToggle(index, valor, btnItem) {
     let parent = btnItem.parentElement;
     parent.querySelector('.btn-yes').classList.remove('active');
     parent.querySelector('.btn-no').classList.remove('active');
+    parent.querySelector('.btn-na').classList.remove('active');
     btnItem.classList.add('active');
-    document.getElementById(`check-val-${index}`).value = isYes ? "SI" : "NO";
-    
+    const esNo = (valor === false);
+    document.getElementById(`check-val-${index}`).value = (valor === 'NA') ? "NA" : (valor ? "SI" : "NO");
+
     let obsCont = document.getElementById(`obs-cont-${index}`);
     let obsInput = document.getElementById(`obs-text-${index}`);
-    if(!isYes) {
+    if (esNo) {
         obsCont.classList.add('show');
         obsInput.setAttribute('required', 'true');
     } else {
@@ -399,15 +416,15 @@ function setToggle(index, isYes, btnItem) {
     }
     updateChequeoNovedad();
 }
-
 document.getElementById('checklist-form').addEventListener('submit', function(e) {
     e.preventDefault();
     if (!nombreValido(getResponsable())) return showToast('Escribe el nombre y apellido de quien realiza el chequeo.');
     let data = chequeoData[currentAreaKey];
     
+    const areaNA = !!(document.getElementById('area-na') && document.getElementById('area-na').checked);
     let tempValue = null;
     let tempSano = true;
-    if (data.hasTemp) {
+    if (data.hasTemp && !areaNA) {
         tempValue = parseFloat(document.getElementById('chequeo-temp-val').value);
         if (tempValue < data.minReq || tempValue > data.maxReq) {
             if(!data.alertFree) tempSano = false; 
@@ -417,7 +434,7 @@ document.getElementById('checklist-form').addEventListener('submit', function(e)
     let recordItems = []; let hasNovedades = false;
     for (let i = 0; i < data.items.length; i++) {
         let val = document.getElementById(`check-val-${i}`).value;
-        if(val === "") return showToast("Debes marcar SÍ o NO en todos los ítems de " + data.title);
+        if(val === "") return showToast("Debes marcar SÍ, NO o N/A en todos los ítems de " + data.title);
         if (val === "NO") hasNovedades = true;
         recordItems.push({ item: data.items[i], status: val, observacion: document.getElementById(`obs-text-${i}`).value });
     }
@@ -426,7 +443,7 @@ document.getElementById('checklist-form').addEventListener('submit', function(e)
         fechaFormateada: document.getElementById('chequeo-fecha-input').value.replace("T", " "),
         usuario: getResponsable(), area: data.title, areaKey: currentAreaKey,
         turno: document.getElementById('chequeo-turno-select').value,
-        temperaturaInfo: data.hasTemp ? `${tempValue}º` : "-",
+        temperaturaInfo: data.hasTemp ? (areaNA ? 'N/A' : `${tempValue}º`) : "-", areaNoAplica: areaNA,
         temperaturaMal: !tempSano, tieneNovedades: hasNovedades,
         rangoTemp: data.hasTemp ? `${data.minReq}º a ${data.maxReq}º` : "",
         accionTemp: !tempSano ? document.getElementById('temp-obs-text').value.trim() : "",
@@ -624,11 +641,11 @@ function openReportBase(reportType) {
                     let stAM = "", stPM = "", obsAcc = "";
                     if(recAM) {
                         let it = recAM.items.find(i => i.item === itemName);
-                        if(it) { stAM = (it.status==='SI') ? 'SI' : 'NO'; if(it.status==='NO') obsAcc += `[AM] ${it.observacion}${recAM.gerente ? ' (Gerente: ' + recAM.gerente + ')' : ''} `; }
+                        if(it) { stAM = it.status === 'NA' ? 'N/A' : ((it.status==='SI') ? 'SI' : 'NO'); if(it.status==='NO') obsAcc += `[AM] ${it.observacion}${recAM.gerente ? ' (Gerente: ' + recAM.gerente + ')' : ''} `; }
                     }
                     if(recPM) {
                         let it = recPM.items.find(i => i.item === itemName);
-                        if(it) { stPM = (it.status==='SI') ? 'SI' : 'NO'; if(it.status==='NO') obsAcc += `[PM] ${it.observacion}${recPM.gerente ? ' (Gerente: ' + recPM.gerente + ')' : ''} `; }
+                        if(it) { stPM = it.status === 'NA' ? 'N/A' : ((it.status==='SI') ? 'SI' : 'NO'); if(it.status==='NO') obsAcc += `[PM] ${it.observacion}${recPM.gerente ? ' (Gerente: ' + recPM.gerente + ')' : ''} `; }
                     }
 
                     htmlFull += `<tr>
