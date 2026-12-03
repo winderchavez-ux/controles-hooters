@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Programa de Controles Hooters Colombia</title>
     <link rel="icon" href="logo.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=4">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -60,6 +60,11 @@
             </header>
 
             <main class="main-content no-print" id="main-view">
+                <div class="resp-card">
+                    <label><i class="fa-solid fa-id-badge"></i> RESPONSABLE DE LA TOMA DE HOY</label>
+                    <input type="text" id="resp-main" list="lista-personal" placeholder="Nombre y apellido de quien hace los controles" autocomplete="off" oninput="respCambio()">
+                    <small>Esta persona realiza todos los controles del día y firma al final.</small>
+                </div>
                 <h1 class="page-title">Módulos de Operación</h1>
                 <p class="subtitle">Selecciona una tarea a realizar</p>
 
@@ -83,9 +88,34 @@
                     </div>
                 </div>
 
+                <button onclick="openCierre()" class="submit-btn" style="margin-top:22px;"><i class="fa-solid fa-signature"></i> Finalizar controles y firmar</button>
+
                 <div class="admin-panel" id="admin-panel-btn">
                     <button onclick="openReportMenu()" class="submit-btn admin-btn"><i class="fa-solid fa-file-pdf"></i> Panel Gerencial (Ver Informes)</button>
                 </div>
+            </main>
+
+            <!-- ===================== CIERRE Y FIRMAS ===================== -->
+            <main class="main-content form-view no-print" id="cierre-view" style="display: none;">
+                <button class="back-btn" onclick="backToMain()"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                <h2 class="form-title">Finalizar controles y firmar</h2>
+                <div id="cierre-resumen" class="cierre-resumen"></div>
+
+                <div class="sig-block">
+                    <label><i class="fa-solid fa-user"></i> Auxiliar de cocina (responsable de la toma)</label>
+                    <div id="cierre-aux-nombre" class="sig-name"></div>
+                    <canvas id="sig-aux" class="sig-canvas" width="700" height="220"></canvas>
+                    <button type="button" class="sig-clear" onclick="limpiarFirma('sig-aux')"><i class="fa-solid fa-eraser"></i> Borrar firma</button>
+                </div>
+
+                <div class="sig-block">
+                    <label><i class="fa-solid fa-user-tie"></i> Gerente</label>
+                    <input type="text" id="cierre-gerente-nombre" placeholder="Nombre y apellido del gerente" autocomplete="off" list="lista-personal">
+                    <canvas id="sig-ger" class="sig-canvas" width="700" height="220"></canvas>
+                    <button type="button" class="sig-clear" onclick="limpiarFirma('sig-ger')"><i class="fa-solid fa-eraser"></i> Borrar firma</button>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="confirmarCierre()"><i class="fa-solid fa-circle-check"></i> Dar OK y finalizar</button>
             </main>
 
             <!-- ===================== MÓDULO 1: TEMPERATURAS ===================== -->
@@ -114,7 +144,6 @@
                 <h2 class="form-title" id="form-title">Registro de Temperatura</h2>
                 <form id="temp-form" class="modern-form">
                     <div class="form-group row"><div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="fecha-input" required></div></div>
-                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable de la toma</label><input type="text" id="responsable-input" list="lista-personal" placeholder="Nombre y apellido" autocomplete="off" required></div>
                     <div class="form-group"><label>Equipo a Medir</label><select id="equipo-select" required></select></div>
                     <div class="form-group row">
                         <div class="col"><label>Turno / Toma</label><select id="toma-select" required><option value="1">Toma 1 (Apertura)</option><option value="2">Toma 2 (Media tarde)</option><option value="3">Toma 3 (Cierre)</option></select></div>
@@ -153,7 +182,6 @@
                         </div>
                     </div>
                     
-                    <div class="form-group" style="margin-top:12px;"><label><i class="fa-solid fa-id-badge"></i> Responsable del chequeo</label><input type="text" id="chequeo-responsable" list="lista-personal" placeholder="Nombre y apellido" autocomplete="off" required></div>
                     <div id="line-items-container">
                         <!-- Items de Chequeo inyectados por JS -->
                     </div>
@@ -174,6 +202,10 @@
                     <div class="action-card" onclick="openReport('temperaturas')">
                         <div class="card-icon" style="background: rgba(46, 213, 115, 0.2); color: var(--success);"><i class="fa-solid fa-temperature-half"></i></div>
                         <div class="card-info"><h3>Informe Temperaturas</h3><p>Reporte de tomas 1, 2 y 3</p></div>
+                    </div>
+                    <div class="action-card" onclick="openReport('cierres')">
+                        <div class="card-icon" style="background: rgba(52, 152, 219, 0.2); color: #3498db;"><i class="fa-solid fa-signature"></i></div>
+                        <div class="card-info"><h3>Cierres Firmados</h3><p>Quién hizo la toma, quién firmó y el resumen del día</p></div>
                     </div>
                     <div class="action-card" onclick="openReport('novedades')">
                         <div class="card-icon" style="background: rgba(255, 71, 87, 0.2); color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i></div>
@@ -218,6 +250,6 @@
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=4"></script>
 </body>
 </html>

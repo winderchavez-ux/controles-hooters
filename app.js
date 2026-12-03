@@ -54,11 +54,11 @@ function cargarListaPersonal() {
 
 function startSession(displayName, role) {
     currentUser = { name: displayName, role: role };
-    document.getElementById('chequeo-responsable').value = '';
     sessionStorage.setItem('activeUser', JSON.stringify(currentUser));
     document.getElementById('login-view').style.display = 'none';
     document.getElementById('app-wrapper').style.display = 'block';
     document.getElementById('active-user-display').innerText = displayName + (role === 'admin' ? ' (Admin)' : '');
+    document.getElementById('resp-main').value = displayName;
     document.getElementById('admin-panel-btn').style.display = (role==='admin') ? 'block' : 'none';
     backToMain();
 }
@@ -77,6 +77,68 @@ window.onload = function() {
     cargarListaPersonal();
 };
 
+
+// ======================== RESPONSABLE + CIERRE CON FIRMAS ========================
+let hooters_cierre_db = JSON.parse(localStorage.getItem('hooters_cierre_db')) || [];
+function getResponsable() { const v = document.getElementById('resp-main').value.trim().replace(/\s+/g, ' '); return v || (currentUser ? currentUser.name : ''); }
+function respCambio() { if (currentUser) { currentUser.name = getResponsable(); sessionStorage.setItem('activeUser', JSON.stringify(currentUser)); } }
+
+const firmas = {};
+function iniciarFirma(id) {
+    const cv = document.getElementById(id), ctx = cv.getContext('2d');
+    firmas[id] = { dibujado: false }; limpiarFirma(id);
+    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+    let dibujando = false;
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+    cv.onpointerdown = e => { dibujando = true; cv.setPointerCapture(e.pointerId); const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 0.1, p.y + 0.1); ctx.stroke(); firmas[id].dibujado = true; e.preventDefault(); };
+    cv.onpointermove = e => { if (!dibujando) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+    cv.onpointerup = cv.onpointercancel = () => { dibujando = false; };
+}
+function limpiarFirma(id) {
+    const cv = document.getElementById(id), ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (firmas[id]) firmas[id].dibujado = false;
+}
+function resumenDelDia() {
+    const dia = getToDayString().slice(0, 10);
+    const t = hooters_temp_db.filter(r => r.fechaFormateada.startsWith(dia));
+    const l = hooters_line_db.filter(r => r.fechaFormateada.startsWith(dia));
+    const alertas = t.filter(r => r.estado !== 'OK').length;
+    const noCumple = l.reduce((n, r) => n + r.items.filter(i => i.status === 'NO').length + (r.temperaturaMal ? 1 : 0), 0);
+    return { dia, temps: t.length, alertas, chequeos: l.length, noCumple };
+}
+function openCierre() {
+    hideAllViews(); document.getElementById('cierre-view').style.display = 'block';
+    const r = resumenDelDia();
+    document.getElementById('cierre-resumen').innerHTML = `<b>Fecha:</b> ${r.dia}<br><b>Tomas de temperatura:</b> ${r.temps} (${r.alertas} fuera de rango)<br><b>Áreas de chequeo de línea:</b> ${r.chequeos} (${r.noCumple} ítems que no cumplen)`;
+    document.getElementById('cierre-aux-nombre').innerText = getResponsable();
+    document.getElementById('cierre-gerente-nombre').value = '';
+    iniciarFirma('sig-aux'); iniciarFirma('sig-ger');
+    window.scrollTo(0, 0);
+}
+function confirmarCierre() {
+    const r = resumenDelDia();
+    if (r.temps + r.chequeos === 0) return showToast('Aún no hay controles registrados hoy. Haz las tomas antes de firmar.');
+    const gerente = document.getElementById('cierre-gerente-nombre').value.trim().replace(/\s+/g, ' ');
+    if (gerente.length < 3) return showToast('Escribe el nombre del gerente.');
+    if (!firmas['sig-aux'].dibujado) return showToast('Falta la firma del auxiliar de cocina.');
+    if (!firmas['sig-ger'].dibujado) return showToast('Falta la firma del gerente.');
+    guardarPersona(gerente);
+    hooters_cierre_db.push({
+        fechaFormateada: getToDayString().replace('T', ' '), responsable: getResponsable(), gerente: gerente,
+        firmaAux: document.getElementById('sig-aux').toDataURL('image/png'), firmaGer: document.getElementById('sig-ger').toDataURL('image/png'),
+        resumen: r
+    });
+    localStorage.setItem('hooters_cierre_db', JSON.stringify(hooters_cierre_db));
+    document.getElementById('modal-icon').className = 'fa-solid fa-circle-check';
+    document.getElementById('modal-icon').style.color = 'var(--success)';
+    document.getElementById('modal-title').innerText = '¡Controles finalizados!';
+    document.getElementById('modal-desc').innerText = 'Cierre firmado por ' + getResponsable() + ' y ' + gerente + '.';
+    const b = document.getElementById('modal-action-btn');
+    b.innerHTML = 'Volver al inicio <i class="fa-solid fa-house"></i>';
+    b.onclick = () => { document.getElementById('success-modal').style.display = 'none'; backToMain(); };
+    document.getElementById('success-modal').style.display = 'flex';
+}
 function getToDayString() {
     const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
     return n.toISOString().slice(0, 16);
@@ -90,7 +152,7 @@ function showToast(message) {
 }
 
 function hideAllViews() {
-    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view'].forEach(id => {
+    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view', 'cierre-view'].forEach(id => {
         document.getElementById(id).style.display = 'none';
     });
 }
@@ -119,7 +181,6 @@ function openForm(type, indexVal = 0) {
     select.selectedIndex = indexVal;
 
     document.getElementById('fecha-input').value = getToDayString();
-    document.getElementById('responsable-input').value = (currentUser ? currentUser.name : '');
     document.getElementById('temp-input').value = '';
     
     const obsInput = document.getElementById('obs-input');
@@ -187,8 +248,8 @@ document.getElementById('temp-form').addEventListener('submit', function(e) {
     const rawObs = document.getElementById('obs-input').value.trim();
     const cleanObs = rawObs === '' ? 'Ok' : rawObs;
 
-    guardarPersona(document.getElementById('responsable-input').value.trim());
-    hooters_temp_db.push({ fechaFormateada: document.getElementById('fecha-input').value.replace("T", " "), usuario: document.getElementById('responsable-input').value.trim() || currentUser.name, equipo: eq.name, area: eq.area, toma: "Toma " + tomaNum, temp: temp, rango: eq.min + " a " + eq.max, estado: estado, observaciones: cleanObs, gerente: estado === "ALERTA ROJA" ? document.getElementById('gerente-input').value.trim() : "" });
+    guardarPersona(getResponsable());
+    hooters_temp_db.push({ fechaFormateada: document.getElementById('fecha-input').value.replace("T", " "), usuario: getResponsable(), equipo: eq.name, area: eq.area, toma: "Toma " + tomaNum, temp: temp, rango: eq.min + " a " + eq.max, estado: estado, observaciones: cleanObs, gerente: estado === "ALERTA ROJA" ? document.getElementById('gerente-input').value.trim() : "" });
     localStorage.setItem('hooters_temp_db', JSON.stringify(hooters_temp_db));
     
     // UI Modal Success + Auto Next Equipment within Area
@@ -247,7 +308,6 @@ function openChequeo(areaKey) {
     let data = chequeoData[areaKey];
     
     document.getElementById('chequeo-area-title').innerText = "Área: " + data.title;
-    const rc = document.getElementById('chequeo-responsable'); if (!rc.value) rc.value = (currentUser ? currentUser.name : '');
     
     if(!document.getElementById('chequeo-fecha-input').value) {
         document.getElementById('chequeo-fecha-input').value = getToDayString();
@@ -347,7 +407,7 @@ document.getElementById('checklist-form').addEventListener('submit', function(e)
 
     const registroLine = {
         fechaFormateada: document.getElementById('chequeo-fecha-input').value.replace("T", " "),
-        usuario: document.getElementById('chequeo-responsable').value.trim() || currentUser.name, area: data.title, areaKey: currentAreaKey,
+        usuario: getResponsable(), area: data.title, areaKey: currentAreaKey,
         turno: document.getElementById('chequeo-turno-select').value,
         temperaturaInfo: data.hasTemp ? `${tempValue}º` : "-",
         temperaturaMal: !tempSano, tieneNovedades: hasNovedades,
@@ -449,6 +509,16 @@ function openReport(reportType) {
             html += `<tr><td>${reg.fechaFormateada}<br>${reg.toma}</td><td>${reg.usuario}</td><td><b>${reg.area}</b><br>${reg.equipo}</td><td class="`+color+`">${reg.temp} °C</td><td class="`+color+`">${reg.estado === "OK" ? "OK" : "NO CUMPLE"}</td><td>${reg.observaciones}</td><td>${reg.gerente || "-"}</td></tr>`;
         });
         container.innerHTML += html + `</tbody></table>`;
+
+    } else if (reportType === 'cierres') {
+        const cierreData = hooters_cierre_db.filter(r => inPeriod(r.fechaFormateada));
+        let html = `<h2 style="color:#F36E21;text-align:center;">CIERRES FIRMADOS</h2>`;
+        if (cierreData.length === 0) { container.innerHTML = html + "<p style='color:black;text-align:center;'>No hay cierres firmados en este periodo.</p>"; return; }
+        html += `<table><thead><tr><th>Fecha</th><th>Auxiliar de cocina (toma)</th><th>Firma auxiliar</th><th>Gerente</th><th>Firma gerente</th><th>Resumen</th></tr></thead><tbody>`;
+        [...cierreData].reverse().forEach(c => {
+            html += `<tr><td>${c.fechaFormateada}</td><td>${c.responsable}</td><td><img src="${c.firmaAux}" style="height:50px;"></td><td>${c.gerente}</td><td><img src="${c.firmaGer}" style="height:50px;"></td><td>Temperaturas: ${c.resumen.temps} (${c.resumen.alertas} fuera de rango)<br>Chequeos: ${c.resumen.chequeos} (${c.resumen.noCumple} no cumplen)</td></tr>`;
+        });
+        container.innerHTML = html + `</tbody></table>`;
 
     } else if (reportType === 'novedades') {
         const filas = [];

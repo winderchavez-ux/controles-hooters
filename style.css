@@ -409,3 +409,16 @@ body { background-color: var(--bg); color: var(--text); display: flex; justify-c
 .login-logo { width: 210px; max-width: 70%; height: auto; margin-bottom: 14px; filter: drop-shadow(0 0 14px rgba(243,110,33,0.35)); }
 .brand-name { font-size: 1.6rem; letter-spacing: 3px; text-align: center; }
 .nav-logo { height: 34px; width: auto; filter: drop-shadow(0 0 6px rgba(243,110,33,0.35)); }
+
+/* Responsable y firmas */
+.resp-card { background: rgba(243,110,33,0.10); border: 1px solid rgba(243,110,33,0.45); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
+.resp-card label { display:block; font-size:0.75rem; letter-spacing:1.5px; color: var(--primary); font-weight:800; margin-bottom:8px; }
+.resp-card input { width:100%; box-sizing:border-box; padding:14px; font-size:1.15rem; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:#151515; color:#fff; }
+.resp-card small { display:block; margin-top:6px; color: var(--text-muted); font-size:0.78rem; }
+.cierre-resumen { background: rgba(255,255,255,0.05); border-radius:12px; padding:14px 16px; margin-bottom:18px; line-height:1.6; }
+.sig-block { margin-bottom: 22px; }
+.sig-block label { display:block; font-size:0.8rem; letter-spacing:1px; color: var(--text-muted); font-weight:800; margin-bottom:8px; }
+.sig-block input { width:100%; box-sizing:border-box; padding:12px; font-size:1.05rem; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:#151515; color:#fff; margin-bottom:8px; }
+.sig-name { font-size:1.2rem; font-weight:700; margin-bottom:8px; }
+.sig-canvas { width:100%; height:180px; background:#fff; border-radius:12px; touch-action:none; display:block; border:2px dashed #bbb; }
+.sig-clear { margin-top:8px; background:#333; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:0.95rem; cursor:pointer; }
