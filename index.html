@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Programa de Controles Hooters Colombia</title>
     <link rel="icon" href="logo.png">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=6">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -30,17 +30,17 @@
 
                 <form id="login-form" class="modern-form">
                     <div class="form-group" style="text-align: left;">
+                        <label><i class="fa-solid fa-id-badge" style="margin-right:6px;"></i>Nombre de quien realiza los controles</label>
+                        <input type="text" id="persona" autofocus list="lista-personal" placeholder="Escribe tu nombre y apellido (obligatorio)" autocomplete="off" required>
+                        <datalist id="lista-personal"></datalist>
+                    </div>
+                    <div class="form-group" style="text-align: left;">
                         <label><i class="fa-solid fa-user" style="margin-right:6px;"></i>Usuario</label>
-                        <input type="text" id="username" placeholder="admin  /  cocina" required autofocus>
+                        <input type="text" id="username" placeholder="admin  /  cocina" required>
                     </div>
                     <div class="form-group" style="text-align: left;">
                         <label><i class="fa-solid fa-lock" style="margin-right:6px;"></i>Contraseña</label>
                         <div style="position:relative;"><input type="password" id="password" placeholder="••••••••" required style="padding-right:46px;width:100%;box-sizing:border-box;"><button type="button" id="toggle-pass" onclick="togglePass()" title="Mostrar / ocultar clave" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;cursor:pointer;font-size:1.1rem;padding:6px;"><i class="fa-solid fa-eye" id="toggle-pass-icon"></i></button></div>
-                    </div>
-                    <div class="form-group" style="text-align: left;">
-                        <label><i class="fa-solid fa-id-badge" style="margin-right:6px;"></i>Nombre de quien realiza los controles</label>
-                        <input type="text" id="persona" list="lista-personal" placeholder="Nombre y apellido" autocomplete="off" required>
-                        <datalist id="lista-personal"></datalist>
                     </div>
                     <button type="submit" class="submit-btn" style="margin-top: 22px;">Ingresar &nbsp;<i class="fa-solid fa-arrow-right"></i></button>
                     <p id="login-error" style="color: var(--danger); font-weight: 600; margin-top: 15px; display: none;"><i class="fa-solid fa-circle-exclamation"></i> Usuario o contraseña incorrectos.</p>
@@ -62,7 +62,7 @@
             <main class="main-content no-print" id="main-view">
                 <div class="resp-card">
                     <label><i class="fa-solid fa-id-badge"></i> RESPONSABLE DE LA TOMA DE HOY</label>
-                    <input type="text" id="resp-main" list="lista-personal" placeholder="Nombre y apellido de quien hace los controles" autocomplete="off" oninput="respCambio()">
+                    <input type="text" id="resp-main" list="lista-personal" placeholder="Nombre y apellido de quien hace los controles" autocomplete="off" oninput="setResp(this.value)">
                     <small>Esta persona realiza todos los controles del día y firma al final.</small>
                 </div>
                 <h1 class="page-title">Módulos de Operación</h1>
@@ -143,6 +143,7 @@
                 <button class="back-btn" onclick="document.getElementById('form-view').style.display='none'; document.getElementById('temperaturas-menu').style.display='block';"><i class="fa-solid fa-arrow-left"></i> Atrás</button>
                 <h2 class="form-title" id="form-title">Registro de Temperatura</h2>
                 <form id="temp-form" class="modern-form">
+                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable de la toma (nombre y apellido) *</label><input type="text" id="responsable-input" list="lista-personal" placeholder="Nombre y apellido de quien hace la toma" autocomplete="off" required oninput="setResp(this.value)"></div>
                     <div class="form-group row"><div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="fecha-input" required></div></div>
                     <div class="form-group"><label>Equipo a Medir</label><select id="equipo-select" required></select></div>
                     <div class="form-group row">
@@ -171,6 +172,7 @@
                 <h2 class="form-title" id="chequeo-area-title">Chequeo de ...</h2>
                 
                 <form id="checklist-form" class="modern-form">
+                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable del chequeo (nombre y apellido) *</label><input type="text" id="chequeo-responsable" list="lista-personal" placeholder="Nombre y apellido de quien hace el chequeo" autocomplete="off" required oninput="setResp(this.value)"></div>
                     <div class="form-group row">
                         <div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="chequeo-fecha-input" required></div>
                         <div class="col">
@@ -250,6 +252,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=6"></script>
 </body>
 </html>

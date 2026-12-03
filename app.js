@@ -34,7 +34,7 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     const user = document.getElementById('username').value.trim().toLowerCase();
     const pass = document.getElementById('password').value;
     const persona = document.getElementById('persona').value.trim().replace(/\s+/g, ' ');
-    if (persona.length < 3) return showToast('Escribe tu nombre completo para registrar los controles.');
+    if (!nombreValido(persona)) return showToast('Escribe tu nombre y apellido para registrar los controles.');
     let rol = null;
     if (user === 'admin' && pass === 'admin123') rol = 'admin';
     else if (user === 'cocina' && pass === 'cocina123') rol = 'cocina';
@@ -58,7 +58,7 @@ function startSession(displayName, role) {
     document.getElementById('login-view').style.display = 'none';
     document.getElementById('app-wrapper').style.display = 'block';
     document.getElementById('active-user-display').innerText = displayName + (role === 'admin' ? ' (Admin)' : '');
-    document.getElementById('resp-main').value = displayName;
+    document.getElementById('resp-main').value = displayName; syncResp();
     document.getElementById('admin-panel-btn').style.display = (role==='admin') ? 'block' : 'none';
     backToMain();
 }
@@ -81,6 +81,10 @@ window.onload = function() {
 // ======================== RESPONSABLE + CIERRE CON FIRMAS ========================
 let hooters_cierre_db = JSON.parse(localStorage.getItem('hooters_cierre_db')) || [];
 function getResponsable() { const v = document.getElementById('resp-main').value.trim().replace(/\s+/g, ' '); return v || (currentUser ? currentUser.name : ''); }
+const RESP_IDS = ['resp-main', 'responsable-input', 'chequeo-responsable'];
+function nombreValido(n) { return n.split(' ').filter(w => w.length >= 2).length >= 2; }
+function setResp(v) { RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); respCambio(); }
+function syncResp() { const v = getResponsable(); RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); }
 function respCambio() { if (currentUser) { currentUser.name = getResponsable(); sessionStorage.setItem('activeUser', JSON.stringify(currentUser)); } }
 
 const firmas = {};
@@ -120,7 +124,8 @@ function confirmarCierre() {
     const r = resumenDelDia();
     if (r.temps + r.chequeos === 0) return showToast('Aún no hay controles registrados hoy. Haz las tomas antes de firmar.');
     const gerente = document.getElementById('cierre-gerente-nombre').value.trim().replace(/\s+/g, ' ');
-    if (gerente.length < 3) return showToast('Escribe el nombre del gerente.');
+    if (!nombreValido(gerente)) return showToast('Escribe el nombre y apellido del gerente.');
+    if (!nombreValido(getResponsable())) return showToast('Escribe el nombre y apellido del auxiliar de cocina.');
     if (!firmas['sig-aux'].dibujado) return showToast('Falta la firma del auxiliar de cocina.');
     if (!firmas['sig-ger'].dibujado) return showToast('Falta la firma del gerente.');
     guardarPersona(gerente);
@@ -181,6 +186,7 @@ function openForm(type, indexVal = 0) {
     select.selectedIndex = indexVal;
 
     document.getElementById('fecha-input').value = getToDayString();
+    syncResp();
     document.getElementById('temp-input').value = '';
     
     const obsInput = document.getElementById('obs-input');
@@ -232,6 +238,7 @@ document.getElementById('equipo-select').addEventListener('change', checkTempAle
 
 document.getElementById('temp-form').addEventListener('submit', function(e) {
     e.preventDefault();
+    if (!nombreValido(getResponsable())) return showToast('Escribe el nombre y apellido de quien realiza la toma.');
     const fechaSoloDia = document.getElementById('fecha-input').value.split("T")[0];
     const select = document.getElementById('equipo-select');
     const eq = currentTempConfig.equipments.find(e => e.id === select.value);
@@ -268,8 +275,8 @@ document.getElementById('temp-form').addEventListener('submit', function(e) {
             btnModal.innerHTML = `Siguiente Área (${configsTemp[nextAreaKey].title}) <i class="fa-solid fa-arrow-right"></i>`;
             btnModal.onclick = () => { document.getElementById('success-modal').style.display='none'; openForm(nextAreaKey, 0); };
         } else {
-            btnModal.innerHTML = `Finalizar Todas las Áreas <i class="fa-solid fa-house"></i>`;
-            btnModal.onclick = () => { document.getElementById('success-modal').style.display='none'; backToMain(); };
+            btnModal.innerHTML = `Terminar y firmar <i class="fa-solid fa-signature"></i>`;
+            btnModal.onclick = () => { document.getElementById('success-modal').style.display='none'; openCierre(); };
         }
     }
     
@@ -308,6 +315,7 @@ function openChequeo(areaKey) {
     let data = chequeoData[areaKey];
     
     document.getElementById('chequeo-area-title').innerText = "Área: " + data.title;
+    syncResp();
     
     if(!document.getElementById('chequeo-fecha-input').value) {
         document.getElementById('chequeo-fecha-input').value = getToDayString();
@@ -386,6 +394,7 @@ function setToggle(index, isYes, btnItem) {
 
 document.getElementById('checklist-form').addEventListener('submit', function(e) {
     e.preventDefault();
+    if (!nombreValido(getResponsable())) return showToast('Escribe el nombre y apellido de quien realiza el chequeo.');
     let data = chequeoData[currentAreaKey];
     
     let tempValue = null;
@@ -443,8 +452,8 @@ document.getElementById('checklist-form').addEventListener('submit', function(e)
         btnModal.innerHTML = `Siguiente Área (${chequeoData[nextAreaKey].title}) <i class="fa-solid fa-arrow-right"></i>`;
         btnModal.onclick = () => { document.getElementById('success-modal').style.display='none'; openChequeo(nextAreaKey); };
     } else {
-        btnModal.innerText = "Finalizar Tren de Chequeo";
-        btnModal.onclick = () => { document.getElementById('success-modal').style.display='none'; openModule('chequeoLinea'); };
+        btnModal.innerText = "Terminar y firmar";
+        btnModal.onclick = () => { document.getElementById('success-modal').style.display='none'; openCierre(); };
     }
     document.getElementById('success-modal').style.display = 'flex';
 });
