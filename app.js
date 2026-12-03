@@ -33,14 +33,11 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     e.preventDefault();
     const user = document.getElementById('username').value.trim().toLowerCase();
     const pass = document.getElementById('password').value;
-    const persona = document.getElementById('persona').value.trim().replace(/\s+/g, ' ');
-    if (!nombreValido(persona)) return showToast('Escribe tu nombre y apellido para registrar los controles.');
     let rol = null;
     if (user === 'admin' && pass === 'admin123') rol = 'admin';
     else if (user === 'cocina' && pass === 'cocina123') rol = 'cocina';
     if (!rol) { document.getElementById('login-error').style.display = 'block'; return; }
-    guardarPersona(persona);
-    startSession(persona, rol);
+    startSession(rol === 'admin' ? 'Administrador' : 'Cocina', rol, false);
 });
 
 function getPersonal() { try { return JSON.parse(localStorage.getItem('hooters_personal')) || []; } catch (e) { return []; } }
@@ -52,15 +49,15 @@ function cargarListaPersonal() {
     document.getElementById('lista-personal').innerHTML = getPersonal().map(n => '<option value="' + n.replace(/"/g, '') + '">').join('');
 }
 
-function startSession(displayName, role) {
-    currentUser = { name: displayName, role: role };
+function startSession(displayName, role, listo) {
+    currentUser = { name: displayName, role: role, listo: !!listo };
     sessionStorage.setItem('activeUser', JSON.stringify(currentUser));
     document.getElementById('login-view').style.display = 'none';
     document.getElementById('app-wrapper').style.display = 'block';
     document.getElementById('active-user-display').innerText = displayName + (role === 'admin' ? ' (Admin)' : '');
-    document.getElementById('resp-main').value = displayName; syncResp();
+    document.getElementById('resp-main').value = listo ? displayName : ''; syncResp();
     document.getElementById('admin-panel-btn').style.display = (role==='admin') ? 'block' : 'none';
-    backToMain();
+    if (listo) backToMain(); else openInicio();
 }
 
 function logout() {
@@ -72,7 +69,7 @@ function logout() {
 
 window.onload = function() {
     const s = sessionStorage.getItem('activeUser');
-    if (s) { const p = JSON.parse(s); startSession(p.name, p.role); }
+    if (s) { const p = JSON.parse(s); startSession(p.name, p.role, p.listo); }
     renderChequeoAreas();
     cargarListaPersonal();
 };
@@ -85,6 +82,20 @@ const RESP_IDS = ['resp-main', 'responsable-input', 'chequeo-responsable'];
 function nombreValido(n) { return n.split(' ').filter(w => w.length >= 2).length >= 2; }
 function setResp(v) { RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); respCambio(); }
 function syncResp() { const v = getResponsable(); RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); }
+function openInicio() {
+    hideAllViews(); document.getElementById('inicio-view').style.display = 'block';
+    const n = document.getElementById('inicio-nombre'); n.value = (currentUser && currentUser.listo) ? currentUser.name : ''; n.focus();
+}
+function comenzarControles() {
+    const n = document.getElementById('inicio-nombre').value.trim().replace(/\s+/g, ' ');
+    if (!nombreValido(n)) return showToast('Escribe el nombre y apellido de quien realiza la toma para poder empezar.');
+    guardarPersona(n);
+    currentUser.name = n; currentUser.listo = true;
+    sessionStorage.setItem('activeUser', JSON.stringify(currentUser));
+    document.getElementById('resp-main').value = n; syncResp();
+    document.getElementById('active-user-display').innerText = n + (currentUser.role === 'admin' ? ' (Admin)' : '');
+    backToMain();
+}
 function respCambio() { if (currentUser) { currentUser.name = getResponsable(); sessionStorage.setItem('activeUser', JSON.stringify(currentUser)); } }
 
 const firmas = {};
@@ -157,7 +168,7 @@ function showToast(message) {
 }
 
 function hideAllViews() {
-    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view', 'cierre-view'].forEach(id => {
+    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view', 'cierre-view', 'inicio-view'].forEach(id => {
         document.getElementById(id).style.display = 'none';
     });
 }
