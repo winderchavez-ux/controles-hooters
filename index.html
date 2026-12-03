@@ -114,6 +114,7 @@
                 <h2 class="form-title" id="form-title">Registro de Temperatura</h2>
                 <form id="temp-form" class="modern-form">
                     <div class="form-group row"><div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="fecha-input" required></div></div>
+                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable de la toma</label><input type="text" id="responsable-input" list="lista-personal" placeholder="Nombre y apellido" autocomplete="off" required></div>
                     <div class="form-group"><label>Equipo a Medir</label><select id="equipo-select" required></select></div>
                     <div class="form-group row">
                         <div class="col"><label>Turno / Toma</label><select id="toma-select" required><option value="1">Toma 1 (Apertura)</option><option value="2">Toma 2 (Media tarde)</option><option value="3">Toma 3 (Cierre)</option></select></div>
@@ -152,6 +153,7 @@
                         </div>
                     </div>
                     
+                    <div class="form-group" style="margin-top:12px;"><label><i class="fa-solid fa-id-badge"></i> Responsable del chequeo</label><input type="text" id="chequeo-responsable" list="lista-personal" placeholder="Nombre y apellido" autocomplete="off" required></div>
                     <div id="line-items-container">
                         <!-- Items de Chequeo inyectados por JS -->
                     </div>

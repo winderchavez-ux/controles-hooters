@@ -54,6 +54,7 @@ function cargarListaPersonal() {
 
 function startSession(displayName, role) {
     currentUser = { name: displayName, role: role };
+    document.getElementById('chequeo-responsable').value = '';
     sessionStorage.setItem('activeUser', JSON.stringify(currentUser));
     document.getElementById('login-view').style.display = 'none';
     document.getElementById('app-wrapper').style.display = 'block';
@@ -118,6 +119,7 @@ function openForm(type, indexVal = 0) {
     select.selectedIndex = indexVal;
 
     document.getElementById('fecha-input').value = getToDayString();
+    document.getElementById('responsable-input').value = (currentUser ? currentUser.name : '');
     document.getElementById('temp-input').value = '';
     
     const obsInput = document.getElementById('obs-input');
@@ -185,7 +187,8 @@ document.getElementById('temp-form').addEventListener('submit', function(e) {
     const rawObs = document.getElementById('obs-input').value.trim();
     const cleanObs = rawObs === '' ? 'Ok' : rawObs;
 
-    hooters_temp_db.push({ fechaFormateada: document.getElementById('fecha-input').value.replace("T", " "), usuario: currentUser.name, equipo: eq.name, area: eq.area, toma: "Toma " + tomaNum, temp: temp, rango: eq.min + " a " + eq.max, estado: estado, observaciones: cleanObs, gerente: estado === "ALERTA ROJA" ? document.getElementById('gerente-input').value.trim() : "" });
+    guardarPersona(document.getElementById('responsable-input').value.trim());
+    hooters_temp_db.push({ fechaFormateada: document.getElementById('fecha-input').value.replace("T", " "), usuario: document.getElementById('responsable-input').value.trim() || currentUser.name, equipo: eq.name, area: eq.area, toma: "Toma " + tomaNum, temp: temp, rango: eq.min + " a " + eq.max, estado: estado, observaciones: cleanObs, gerente: estado === "ALERTA ROJA" ? document.getElementById('gerente-input').value.trim() : "" });
     localStorage.setItem('hooters_temp_db', JSON.stringify(hooters_temp_db));
     
     // UI Modal Success + Auto Next Equipment within Area
@@ -244,6 +247,7 @@ function openChequeo(areaKey) {
     let data = chequeoData[areaKey];
     
     document.getElementById('chequeo-area-title').innerText = "Área: " + data.title;
+    const rc = document.getElementById('chequeo-responsable'); if (!rc.value) rc.value = (currentUser ? currentUser.name : '');
     
     if(!document.getElementById('chequeo-fecha-input').value) {
         document.getElementById('chequeo-fecha-input').value = getToDayString();
@@ -343,7 +347,7 @@ document.getElementById('checklist-form').addEventListener('submit', function(e)
 
     const registroLine = {
         fechaFormateada: document.getElementById('chequeo-fecha-input').value.replace("T", " "),
-        usuario: currentUser.name, area: data.title, areaKey: currentAreaKey,
+        usuario: document.getElementById('chequeo-responsable').value.trim() || currentUser.name, area: data.title, areaKey: currentAreaKey,
         turno: document.getElementById('chequeo-turno-select').value,
         temperaturaInfo: data.hasTemp ? `${tempValue}º` : "-",
         temperaturaMal: !tempSano, tieneNovedades: hasNovedades,
@@ -353,6 +357,7 @@ document.getElementById('checklist-form').addEventListener('submit', function(e)
         items: recordItems
     };
 
+    guardarPersona(registroLine.usuario);
     hooters_line_db.push(registroLine);
     localStorage.setItem('hooters_line_db', JSON.stringify(hooters_line_db));
     
