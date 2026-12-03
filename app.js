@@ -37,7 +37,7 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     if (user === 'admin' && pass === 'admin123') rol = 'admin';
     else if (user === 'cocina' && pass === 'cocina123') rol = 'cocina';
     if (!rol) { document.getElementById('login-error').style.display = 'block'; return; }
-    startSession(rol === 'admin' ? 'Administrador' : 'Cocina', rol, true);
+    startSession(rol === 'admin' ? 'Administrador' : 'Cocina', rol, false);
 });
 
 function getPersonal() { try { return JSON.parse(localStorage.getItem('hooters_personal')) || []; } catch (e) { return []; } }
@@ -55,9 +55,9 @@ function startSession(displayName, role, listo) {
     document.getElementById('login-view').style.display = 'none';
     document.getElementById('app-wrapper').style.display = 'block';
     document.getElementById('active-user-display').innerText = displayName + (role === 'admin' ? ' (Admin)' : '');
-    document.getElementById('resp-main').value = nombreValido(displayName) ? displayName : ''; syncResp();
+    document.getElementById('resp-main').value = listo ? displayName : ''; syncResp();
     document.getElementById('admin-panel-btn').style.display = (role==='admin') ? 'block' : 'none';
-    backToMain();
+    if (listo) backToMain(); else openInicio();
 }
 
 function logout() {
@@ -82,6 +82,20 @@ const RESP_IDS = ['resp-main', 'responsable-input', 'chequeo-responsable'];
 function nombreValido(n) { return n.split(' ').filter(w => w.length >= 2).length >= 2; }
 function setResp(v) { RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); respCambio(); }
 function syncResp() { const v = getResponsable(); RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); }
+function openInicio() {
+    hideAllViews(); document.getElementById('inicio-view').style.display = 'block';
+    const n = document.getElementById('inicio-nombre'); n.value = (currentUser && currentUser.listo) ? currentUser.name : ''; n.focus();
+}
+function comenzarControles() {
+    const n = document.getElementById('inicio-nombre').value.trim().replace(/\s+/g, ' ');
+    if (!nombreValido(n)) return showToast('Escribe el nombre y apellido de quien realiza la toma para poder empezar.');
+    guardarPersona(n);
+    currentUser.name = n; currentUser.listo = true;
+    sessionStorage.setItem('activeUser', JSON.stringify(currentUser));
+    document.getElementById('resp-main').value = n; syncResp();
+    document.getElementById('active-user-display').innerText = n + (currentUser.role === 'admin' ? ' (Admin)' : '');
+    backToMain();
+}
 function respCambio() { if (currentUser) { currentUser.name = getResponsable(); sessionStorage.setItem('activeUser', JSON.stringify(currentUser)); } }
 
 const firmas = {};
@@ -151,7 +165,7 @@ function showToast(message) {
 }
 
 function hideAllViews() {
-    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view', 'cierre-view'].forEach(id => {
+    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view', 'cierre-view', 'inicio-view'].forEach(id => {
         const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
 }

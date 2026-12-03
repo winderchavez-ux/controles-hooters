@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Programa de Controles Hooters Colombia</title>
     <link rel="icon" href="logo.png">
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=16">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 </head>
@@ -53,6 +53,17 @@
                     <button onclick="logout()" style="background:none; border:none; color:var(--danger); cursor:pointer; margin-left: 10px;" title="Cerrar Sesión"><i class="fa-solid fa-power-off"></i></button>
                 </div>
             </header>
+
+            <main class="main-content form-view no-print" id="inicio-view" style="display: none;">
+                <h1 class="page-title">Antes de empezar</h1>
+                <p class="subtitle">Escribe el nombre y apellido de la persona que va a realizar todas las tomas de hoy.</p>
+                <div class="resp-card">
+                    <label><i class="fa-solid fa-id-badge"></i> NOMBRE Y APELLIDO DE QUIEN REALIZA LA TOMA *</label>
+                    <input type="text" id="inicio-nombre" list="lista-personal" placeholder="Ej: Laura Gómez" autocomplete="off">
+                    <small>Es obligatorio. Esta persona hace todos los controles y firma al final.</small>
+                </div>
+                <button type="button" class="submit-btn" onclick="comenzarControles()"><i class="fa-solid fa-play"></i> Comenzar los controles</button>
+            </main>
 
             <main class="main-content no-print" id="main-view">
                 <input type="hidden" id="resp-main">
@@ -242,6 +253,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=16"></script>
 </body>
 </html>
