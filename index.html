@@ -37,6 +37,11 @@
                         <label><i class="fa-solid fa-lock" style="margin-right:6px;"></i>Contraseña</label>
                         <div style="position:relative;"><input type="password" id="password" placeholder="••••••••" required style="padding-right:46px;width:100%;box-sizing:border-box;"><button type="button" id="toggle-pass" onclick="togglePass()" title="Mostrar / ocultar clave" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;cursor:pointer;font-size:1.1rem;padding:6px;"><i class="fa-solid fa-eye" id="toggle-pass-icon"></i></button></div>
                     </div>
+                    <div class="form-group" style="text-align: left;">
+                        <label><i class="fa-solid fa-id-badge" style="margin-right:6px;"></i>Nombre de quien realiza los controles</label>
+                        <input type="text" id="persona" list="lista-personal" placeholder="Nombre y apellido" autocomplete="off" required>
+                        <datalist id="lista-personal"></datalist>
+                    </div>
                     <button type="submit" class="submit-btn" style="margin-top: 22px;">Ingresar &nbsp;<i class="fa-solid fa-arrow-right"></i></button>
                     <p id="login-error" style="color: var(--danger); font-weight: 600; margin-top: 15px; display: none;"><i class="fa-solid fa-circle-exclamation"></i> Usuario o contraseña incorrectos.</p>
                 </form>

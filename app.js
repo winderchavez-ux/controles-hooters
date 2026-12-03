@@ -33,17 +33,31 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     e.preventDefault();
     const user = document.getElementById('username').value.trim().toLowerCase();
     const pass = document.getElementById('password').value;
-    if (user === 'admin' && pass === 'admin123') startSession('Administrador', 'admin');
-    else if (user === 'cocina' && pass === 'cocina123') startSession('Cocina', 'cocina');
-    else document.getElementById('login-error').style.display = 'block';
+    const persona = document.getElementById('persona').value.trim().replace(/\s+/g, ' ');
+    if (persona.length < 3) return showToast('Escribe tu nombre completo para registrar los controles.');
+    let rol = null;
+    if (user === 'admin' && pass === 'admin123') rol = 'admin';
+    else if (user === 'cocina' && pass === 'cocina123') rol = 'cocina';
+    if (!rol) { document.getElementById('login-error').style.display = 'block'; return; }
+    guardarPersona(persona);
+    startSession(persona, rol);
 });
+
+function getPersonal() { try { return JSON.parse(localStorage.getItem('hooters_personal')) || []; } catch (e) { return []; } }
+function guardarPersona(n) {
+    const l = getPersonal();
+    if (!l.some(x => x.toLowerCase() === n.toLowerCase())) { l.push(n); l.sort(); localStorage.setItem('hooters_personal', JSON.stringify(l)); }
+}
+function cargarListaPersonal() {
+    document.getElementById('lista-personal').innerHTML = getPersonal().map(n => '<option value="' + n.replace(/"/g, '') + '">').join('');
+}
 
 function startSession(displayName, role) {
     currentUser = { name: displayName, role: role };
     sessionStorage.setItem('activeUser', JSON.stringify(currentUser));
     document.getElementById('login-view').style.display = 'none';
     document.getElementById('app-wrapper').style.display = 'block';
-    document.getElementById('active-user-display').innerText = displayName;
+    document.getElementById('active-user-display').innerText = displayName + (role === 'admin' ? ' (Admin)' : '');
     document.getElementById('admin-panel-btn').style.display = (role==='admin') ? 'block' : 'none';
     backToMain();
 }
@@ -59,6 +73,7 @@ window.onload = function() {
     const s = sessionStorage.getItem('activeUser');
     if (s) { const p = JSON.parse(s); startSession(p.name, p.role); }
     renderChequeoAreas();
+    cargarListaPersonal();
 };
 
 function getToDayString() {
