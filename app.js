@@ -127,21 +127,18 @@ function openCierre() {
     const r = resumenDelDia();
     document.getElementById('cierre-resumen').innerHTML = `<b>Fecha:</b> ${r.dia}<br><b>Tomas de temperatura:</b> ${r.temps} (${r.alertas} fuera de rango)<br><b>Áreas de chequeo de línea:</b> ${r.chequeos} (${r.noCumple} ítems que no cumplen)`;
     document.getElementById('cierre-aux-nombre').innerText = getResponsable();
-    document.getElementById('cierre-gerente-nombre').value = '';
     iniciarFirma('sig-aux'); iniciarFirma('sig-ger');
     window.scrollTo(0, 0);
 }
 function confirmarCierre() {
     const r = resumenDelDia();
     if (r.temps + r.chequeos === 0) return showToast('Aún no hay controles registrados hoy. Haz las tomas antes de firmar.');
-    const gerente = document.getElementById('cierre-gerente-nombre').value.trim().replace(/\s+/g, ' ');
-    if (!nombreValido(gerente)) return showToast('Escribe el nombre y apellido del gerente.');
     if (!nombreValido(getResponsable())) return showToast('Escribe el nombre y apellido del auxiliar de cocina.');
-    if (!firmas['sig-aux'].dibujado) return showToast('Falta la firma del auxiliar de cocina.');
-    if (!firmas['sig-ger'].dibujado) return showToast('Falta la firma del gerente.');
-    guardarPersona(gerente);
+    if (!firmas['sig-aux'].dibujado && !firmas['sig-ger'].dibujado) return showToast('Faltan las dos firmas: auxiliar de cocina y gerente. No se puede cerrar sin firmar.');
+    if (!firmas['sig-aux'].dibujado) return showToast('Falta la firma del auxiliar de cocina. No se puede cerrar sin firmar.');
+    if (!firmas['sig-ger'].dibujado) return showToast('Falta la firma del gerente. No se puede cerrar sin firmar.');
     hooters_cierre_db.push({
-        fechaFormateada: getToDayString().replace('T', ' '), responsable: getResponsable(), gerente: gerente,
+        fechaFormateada: getToDayString().replace('T', ' '), responsable: getResponsable(), gerente: '',
         firmaAux: document.getElementById('sig-aux').toDataURL('image/png'), firmaGer: document.getElementById('sig-ger').toDataURL('image/png'),
         resumen: r
     });
@@ -149,7 +146,7 @@ function confirmarCierre() {
     document.getElementById('modal-icon').className = 'fa-solid fa-circle-check';
     document.getElementById('modal-icon').style.color = 'var(--success)';
     document.getElementById('modal-title').innerText = '¡Controles finalizados!';
-    document.getElementById('modal-desc').innerText = 'Cierre firmado por ' + getResponsable() + ' y ' + gerente + '.';
+    document.getElementById('modal-desc').innerText = 'Cierre firmado por ' + getResponsable() + ' (auxiliar de cocina) y el gerente.';
     const b = document.getElementById('modal-action-btn');
     b.innerHTML = 'Volver al inicio <i class="fa-solid fa-house"></i>';
     b.onclick = () => { document.getElementById('success-modal').style.display = 'none'; backToMain(); };
@@ -523,7 +520,7 @@ function openReport(reportType) {
     const top = `<div style="border:2px solid #F36E21;border-radius:8px;padding:8px 12px;margin:6px 0 12px;color:#000;text-align:left;"><b>Responsable(s) de la toma:</b> ${nombres.length ? nombres.map(esc).join(', ') : '-'}<br><b>Periodo:</b> ${periodoTexto()}</div>`;
     let firmas = `<div style="margin-top:26px;color:#000;page-break-inside:avoid;"><h3 style="text-align:left;color:#772800;">FIRMAS DE CIERRE</h3>`;
     if (cD.length === 0) firmas += `<p style="text-align:left;color:#a00;">Sin cierres firmados en este periodo.</p>`;
-    cD.forEach(c => { firmas += `<table style="margin:8px 0;"><tr><td style="width:50%;text-align:center;"><img src="${c.firmaAux}" style="height:60px;"><br><b>${esc(c.responsable)}</b><br>Auxiliar de cocina (toma)</td><td style="width:50%;text-align:center;"><img src="${c.firmaGer}" style="height:60px;"><br><b>${esc(c.gerente)}</b><br>Gerente</td></tr><tr><td colspan="2" style="font-size:10px;">Cierre: ${c.fechaFormateada}</td></tr></table>`; });
+    cD.forEach(c => { firmas += `<table style="margin:8px 0;"><tr><td style="width:50%;text-align:center;"><img src="${c.firmaAux}" style="height:60px;"><br><b>${esc(c.responsable)}</b><br>Auxiliar de cocina (toma)</td><td style="width:50%;text-align:center;"><img src="${c.firmaGer}" style="height:60px;"><br><b>Gerente</b>${c.gerente ? '<br>' + esc(c.gerente) : ''}</td></tr><tr><td colspan="2" style="font-size:10px;">Cierre: ${c.fechaFormateada}</td></tr></table>`; });
     cont.insertAdjacentHTML('afterbegin', top);
     cont.insertAdjacentHTML('beforeend', firmas + '</div>');
 }
@@ -551,9 +548,9 @@ function openReportBase(reportType) {
         const cierreData = hooters_cierre_db.filter(r => inPeriod(r.fechaFormateada));
         let html = `<h2 style="color:#F36E21;text-align:center;">CIERRES FIRMADOS</h2>`;
         if (cierreData.length === 0) { container.innerHTML = html + "<p style='color:black;text-align:center;'>No hay cierres firmados en este periodo.</p>"; return; }
-        html += `<table><thead><tr><th>Fecha</th><th>Auxiliar de cocina (toma)</th><th>Firma auxiliar</th><th>Gerente</th><th>Firma gerente</th><th>Resumen</th></tr></thead><tbody>`;
+        html += `<table><thead><tr><th>Fecha</th><th>Auxiliar de cocina (toma)</th><th>Firma auxiliar</th><th>Firma gerente</th><th>Resumen</th></tr></thead><tbody>`;
         [...cierreData].reverse().forEach(c => {
-            html += `<tr><td>${c.fechaFormateada}</td><td>${c.responsable}</td><td><img src="${c.firmaAux}" style="height:50px;"></td><td>${c.gerente}</td><td><img src="${c.firmaGer}" style="height:50px;"></td><td>Temperaturas: ${c.resumen.temps} (${c.resumen.alertas} fuera de rango)<br>Chequeos: ${c.resumen.chequeos} (${c.resumen.noCumple} no cumplen)</td></tr>`;
+            html += `<tr><td>${c.fechaFormateada}</td><td>${c.responsable}</td><td><img src="${c.firmaAux}" style="height:50px;"></td><td><img src="${c.firmaGer}" style="height:50px;"></td><td>Temperaturas: ${c.resumen.temps} (${c.resumen.alertas} fuera de rango)<br>Chequeos: ${c.resumen.chequeos} (${c.resumen.noCumple} no cumplen)</td></tr>`;
         });
         container.innerHTML = html + `</tbody></table>`;
 
