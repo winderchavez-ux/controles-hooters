@@ -37,7 +37,7 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     if (user === 'admin' && pass === 'admin123') rol = 'admin';
     else if (user === 'cocina' && pass === 'cocina123') rol = 'cocina';
     if (!rol) { document.getElementById('login-error').style.display = 'block'; return; }
-    startSession(rol === 'admin' ? 'Administrador' : 'Cocina', rol, false);
+    startSession(rol === 'admin' ? 'Administrador' : 'Cocina', rol, true);
 });
 
 function getPersonal() { try { return JSON.parse(localStorage.getItem('hooters_personal')) || []; } catch (e) { return []; } }
@@ -55,9 +55,9 @@ function startSession(displayName, role, listo) {
     document.getElementById('login-view').style.display = 'none';
     document.getElementById('app-wrapper').style.display = 'block';
     document.getElementById('active-user-display').innerText = displayName + (role === 'admin' ? ' (Admin)' : '');
-    document.getElementById('resp-main').value = listo ? displayName : ''; syncResp();
+    document.getElementById('resp-main').value = nombreValido(displayName) ? displayName : ''; syncResp();
     document.getElementById('admin-panel-btn').style.display = (role==='admin') ? 'block' : 'none';
-    if (listo) backToMain(); else openInicio();
+    backToMain();
 }
 
 function logout() {
