@@ -82,20 +82,6 @@ const RESP_IDS = ['resp-main', 'responsable-input', 'chequeo-responsable'];
 function nombreValido(n) { return n.split(' ').filter(w => w.length >= 2).length >= 2; }
 function setResp(v) { RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); respCambio(); }
 function syncResp() { const v = getResponsable(); RESP_IDS.forEach(id => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; }); }
-function openInicio() {
-    hideAllViews(); document.getElementById('inicio-view').style.display = 'block';
-    const n = document.getElementById('inicio-nombre'); n.value = (currentUser && currentUser.listo) ? currentUser.name : ''; n.focus();
-}
-function comenzarControles() {
-    const n = document.getElementById('inicio-nombre').value.trim().replace(/\s+/g, ' ');
-    if (!nombreValido(n)) return showToast('Escribe el nombre y apellido de quien realiza la toma para poder empezar.');
-    guardarPersona(n);
-    currentUser.name = n; currentUser.listo = true;
-    sessionStorage.setItem('activeUser', JSON.stringify(currentUser));
-    document.getElementById('resp-main').value = n; syncResp();
-    document.getElementById('active-user-display').innerText = n + (currentUser.role === 'admin' ? ' (Admin)' : '');
-    backToMain();
-}
 function respCambio() { if (currentUser) { currentUser.name = getResponsable(); sessionStorage.setItem('activeUser', JSON.stringify(currentUser)); } }
 
 const firmas = {};
@@ -165,8 +151,8 @@ function showToast(message) {
 }
 
 function hideAllViews() {
-    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view', 'cierre-view', 'inicio-view'].forEach(id => {
-        document.getElementById(id).style.display = 'none';
+    ['main-view', 'temperaturas-menu', 'form-view', 'chequeo-menu', 'chequeo-form-view', 'report-menu-view', 'report-view', 'cierre-view'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
 }
 function backToMain() { hideAllViews(); document.getElementById('main-view').style.display = 'block'; }
@@ -468,7 +454,16 @@ document.getElementById('checklist-form').addEventListener('submit', function(e)
 
 // ======================== INFORMES (GRILLA TABLAR ESTILO EXCEL) ========================
 let currentReportType = 'informe';
-function downloadReportPDF() {
+function cargarHtml2pdf(cb) {
+    if (window.html2pdf) return cb();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    s.onload = cb;
+    s.onerror = () => showToast('No se pudo preparar el PDF. Revisa la conexión a internet e intenta de nuevo.');
+    document.head.appendChild(s);
+}
+function downloadReportPDF() { cargarHtml2pdf(generarPDF); }
+function generarPDF() {
     const el = document.getElementById('print-area');
     const hoy = getToDayString().slice(0, 10);
     const wrap = document.createElement('div');
