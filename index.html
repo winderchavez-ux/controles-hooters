@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programa de Controles Hooters Colombia</title>
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div id="toast-notification" class="toast"></div>
+
+    <div class="app-container" id="app-container">
+
+        <!-- LOGIN -->
+        <main class="login-view no-print" id="login-view">
+            <div class="login-box">
+
+                <div class="hooters-brand">
+                    <img src="logo.png" alt="Hooters" class="login-logo">
+                    <div class="brand-name">Programa de Controles</div>
+                    <div class="brand-subtitle">Hooters Colombia</div>
+                    <div class="brand-divider"></div>
+                </div>
+
+                <p class="login-form-title">Ingresa tus credenciales</p>
+
+                <form id="login-form" class="modern-form">
+                    <div class="form-group" style="text-align: left;">
+                        <label><i class="fa-solid fa-user" style="margin-right:6px;"></i>Usuario</label>
+                        <input type="text" id="username" placeholder="admin  /  cocina" required autofocus>
+                    </div>
+                    <div class="form-group" style="text-align: left;">
+                        <label><i class="fa-solid fa-lock" style="margin-right:6px;"></i>Contraseña</label>
+                        <div style="position:relative;"><input type="password" id="password" placeholder="••••••••" required style="padding-right:46px;width:100%;box-sizing:border-box;"><button type="button" id="toggle-pass" onclick="togglePass()" title="Mostrar / ocultar clave" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;cursor:pointer;font-size:1.1rem;padding:6px;"><i class="fa-solid fa-eye" id="toggle-pass-icon"></i></button></div>
+                    </div>
+                    <button type="submit" class="submit-btn" style="margin-top: 22px;">Ingresar &nbsp;<i class="fa-solid fa-arrow-right"></i></button>
+                    <p id="login-error" style="color: var(--danger); font-weight: 600; margin-top: 15px; display: none;"><i class="fa-solid fa-circle-exclamation"></i> Usuario o contraseña incorrectos.</p>
+                </form>
+            </div>
+        </main>
+
+        <!-- APLICACIÓN GENERAL -->
+        <div id="app-wrapper" style="display: none; width: 100%;">
+            
+            <header class="top-nav no-print">
+                <div class="logo"><img src="logo.png" alt="Hooters" class="nav-logo"> Controles Hooters Colombia</div>
+                <div class="user-profile">
+                    <span id="active-user-display">Winder - Dir. Op.</span>
+                    <button onclick="logout()" style="background:none; border:none; color:var(--danger); cursor:pointer; margin-left: 10px;" title="Cerrar Sesión"><i class="fa-solid fa-power-off"></i></button>
+                </div>
+            </header>
+
+            <main class="main-content no-print" id="main-view">
+                <h1 class="page-title">Módulos de Operación</h1>
+                <p class="subtitle">Selecciona una tarea a realizar</p>
+
+                <div class="dashboard-cards">
+                    <div class="action-card module-card" onclick="openModule('temperaturas')">
+                        <div class="card-icon" style="background: rgba(46, 213, 115, 0.2); color: var(--success);"><i class="fa-solid fa-temperature-full"></i></div>
+                        <div class="card-info">
+                            <h3>Toma de Temperaturas</h3>
+                            <p>Cuartos Fríos, Make Up, Wings Box...</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right card-arrow"></i>
+                    </div>
+
+                    <div class="action-card module-card" onclick="openModule('chequeoLinea')">
+                        <div class="card-icon" style="background: rgba(243, 110, 33, 0.2); color: var(--primary-color);"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div class="card-info">
+                            <h3>Chequeo de Línea (AM/PM)</h3>
+                            <p>Revisión secuencial de estaciones</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right card-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="admin-panel" id="admin-panel-btn">
+                    <button onclick="openReportMenu()" class="submit-btn admin-btn"><i class="fa-solid fa-file-pdf"></i> Panel Gerencial (Ver Informes)</button>
+                </div>
+            </main>
+
+            <!-- ===================== MÓDULO 1: TEMPERATURAS ===================== -->
+            <main class="main-content no-print" id="temperaturas-menu" style="display: none;">
+                <button class="back-btn" onclick="backToMain()"><i class="fa-solid fa-arrow-left"></i> Volver a Opciones</button>
+                <h1 class="page-title">Temperaturas</h1>
+                <p class="subtitle">Selecciona el área para registrar el turno</p>
+                <div class="dashboard-cards">
+                    <div class="action-card" onclick="openForm('cuartosFrios')">
+                        <div class="card-icon"><i class="fa-solid fa-snowflake"></i></div>
+                        <div class="card-info"><h3>Cuartos Fríos</h3></div>
+                    </div>
+                    <div class="action-card" onclick="openForm('wingsBox')">
+                        <div class="card-icon"><i class="fa-solid fa-drumstick-bite"></i></div>
+                        <div class="card-info"><h3>Wings Box & Freidora</h3></div>
+                    </div>
+                    <div class="action-card" onclick="openForm('makeUp')">
+                        <div class="card-icon"><i class="fa-solid fa-fire-burner"></i></div>
+                        <div class="card-info"><h3>Make Up & Base Chef</h3></div>
+                    </div>
+                </div>
+            </main>
+
+            <main class="main-content form-view no-print" id="form-view" style="display: none;">
+                <button class="back-btn" onclick="document.getElementById('form-view').style.display='none'; document.getElementById('temperaturas-menu').style.display='block';"><i class="fa-solid fa-arrow-left"></i> Atrás</button>
+                <h2 class="form-title" id="form-title">Registro de Temperatura</h2>
+                <form id="temp-form" class="modern-form">
+                    <div class="form-group row"><div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="fecha-input" required></div></div>
+                    <div class="form-group"><label>Equipo a Medir</label><select id="equipo-select" required></select></div>
+                    <div class="form-group row">
+                        <div class="col"><label>Turno / Toma</label><select id="toma-select" required><option value="1">Toma 1 (Apertura)</option><option value="2">Toma 2 (Media tarde)</option><option value="3">Toma 3 (Cierre)</option></select></div>
+                        <div class="col"><label>Temperatura (°C)</label><input type="number" step="0.1" id="temp-input" placeholder="Ej: 2.5" required></div>
+                    </div>
+                    <div id="alert-box" class="alert-box" style="display: none;"></div>
+                    <div class="form-group"><label>Observaciones</label><textarea id="obs-input" rows="2" placeholder="Escribe alguna novedad si la hay..." required></textarea></div>
+                    <div class="form-group" id="gerente-group" style="display:none;"><label><i class="fa-solid fa-user-tie"></i> Gerente informado de la novedad</label><input type="text" id="gerente-input" placeholder="Nombre del gerente a quien le avisaste"></div>
+                    <button type="submit" class="submit-btn">Guardar Medición <i class="fa-solid fa-check"></i></button>
+                </form>
+            </main>
+
+            <!-- ===================== MÓDULO 2: CHEQUEO DE LÍNEA ===================== -->
+            <main class="main-content no-print" id="chequeo-menu" style="display: none;">
+                <button class="back-btn" onclick="backToMain()"><i class="fa-solid fa-arrow-left"></i> Volver a Opciones</button>
+                <h1 class="page-title">Chequeo de Línea</h1>
+                <p class="subtitle">Selecciona el área para realizar el checklist</p>
+                <div class="dashboard-cards" id="lista-areas-chequeo">
+                    <!-- Inyectado por JS -->
+                </div>
+            </main>
+
+            <main class="main-content form-view no-print" id="chequeo-form-view" style="display: none;">
+                <button class="back-btn" onclick="document.getElementById('chequeo-form-view').style.display='none'; document.getElementById('chequeo-menu').style.display='block';"><i class="fa-solid fa-arrow-left"></i> Atrás</button>
+                <h2 class="form-title" id="chequeo-area-title">Chequeo de ...</h2>
+                
+                <form id="checklist-form" class="modern-form">
+                    <div class="form-group row">
+                        <div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="chequeo-fecha-input" required></div>
+                        <div class="col">
+                            <label>Turno</label>
+                            <select id="chequeo-turno-select" required>
+                                <option value="AM">AM (Apertura)</option>
+                                <option value="PM">PM (Cierre)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="line-items-container">
+                        <!-- Items de Chequeo inyectados por JS -->
+                    </div>
+
+                    <div id="chequeo-gerente-group" class="form-group" style="display:none; margin-top:16px;"><label><i class="fa-solid fa-user-tie"></i> Gerente informado de las novedades</label><input type="text" id="chequeo-gerente" placeholder="Nombre del gerente a quien le avisaste"></div>
+                    <button type="submit" class="submit-btn" style="margin-top:20px;">Guardar y Continuar al Siguiente <i class="fa-solid fa-forward-step"></i></button>
+                </form>
+            </main>
+
+
+            <!-- ===================== PANEL Y REPORTES (SOLO ADMIN) ===================== -->
+            <main class="main-content no-print" id="report-menu-view" style="display: none;">
+                <button class="back-btn" onclick="backToMain()"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                <h1 class="page-title">Panel Gerencial</h1>
+                <p class="subtitle">Selecciona el tipo de informe diario para extraer</p>
+
+                <div class="dashboard-cards">
+                    <div class="action-card" onclick="openReport('temperaturas')">
+                        <div class="card-icon" style="background: rgba(46, 213, 115, 0.2); color: var(--success);"><i class="fa-solid fa-temperature-half"></i></div>
+                        <div class="card-info"><h3>Informe Temperaturas</h3><p>Reporte de tomas 1, 2 y 3</p></div>
+                    </div>
+                    <div class="action-card" onclick="openReport('novedades')">
+                        <div class="card-icon" style="background: rgba(255, 71, 87, 0.2); color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="card-info"><h3>Informe de Novedades</h3><p>Solo lo que no cumplió, con la acción tomada y el gerente informado</p></div>
+                    </div>
+                    <div class="action-card" onclick="openReport('chequeo')">
+                        <div class="card-icon" style="background: rgba(243, 110, 33, 0.2); color: var(--primary-color);"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div class="card-info"><h3>Informe Chequeo de Línea (Tabla PDF)</h3><p>Grilla visual de SÍ/NO por áreas de AM/PM</p></div>
+                    </div>
+                </div>
+            </main>
+
+            <main class="main-content report-view" id="report-view" style="display: none; background: white;">
+                <div class="no-print" style="margin-bottom: 20px;">
+                    <button class="back-btn" onclick="document.getElementById('report-view').style.display='none'; document.getElementById('report-menu-view').style.display='block';"><i class="fa-solid fa-arrow-left"></i> Volver a Informes</button>
+                    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:14px;">
+                        <div><label style="display:block;font-size:0.8rem;color:#555;">Mes</label><input type="month" id="rep-mes" onchange="repCambioMes()" style="padding:8px;border-radius:8px;border:1px solid #bbb;"></div>
+                        <div><label style="display:block;font-size:0.8rem;color:#555;">o desde</label><input type="date" id="rep-desde" onchange="repCambioRango()" style="padding:8px;border-radius:8px;border:1px solid #bbb;"></div>
+                        <div><label style="display:block;font-size:0.8rem;color:#555;">hasta</label><input type="date" id="rep-hasta" onchange="repCambioRango()" style="padding:8px;border-radius:8px;border:1px solid #bbb;"></div>
+                        <div id="rep-periodo-label" style="font-weight:bold;color:#772800;"></div>
+                    </div>
+                    <p style="color: var(--text-muted); margin-bottom: 15px;">Elige el mes (o un rango de fechas) y descarga el informe en PDF con el botón naranja.</p>
+                    <button class="submit-btn" onclick="downloadReportPDF()" style="max-width:300px;"><i class="fa-solid fa-file-pdf"></i> Descargar PDF</button>
+                    <button class="submit-btn print-btn" onclick="window.print()" style="max-width:300px; margin-top:10px; background:#555;"><i class="fa-solid fa-print"></i> Imprimir</button>
+                    <hr style="margin: 20px 0; border: none; border-top: 1px dashed #ccc;">
+                </div>
+                
+                <div id="print-area" class="print-area">
+                    <div id="report-table-container"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Modal de Éxito Genérico -->
+    <div id="success-modal" class="modal no-print">
+        <div class="modal-content" style="background:var(--bg-dark);">
+            <div class="success-icon"><i class="fa-solid fa-check-circle" id="modal-icon"></i></div>
+            <h2 id="modal-title">¡Completado!</h2>
+            <p id="modal-desc">Se ha guardado el registro.</p>
+            <button id="modal-action-btn" class="submit-btn" style="margin-top:20px">Continuar</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
