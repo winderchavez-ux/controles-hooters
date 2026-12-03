@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Programa de Controles Hooters Colombia</title>
     <link rel="icon" href="logo.png">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -143,8 +143,8 @@
                 <button class="back-btn" onclick="document.getElementById('form-view').style.display='none'; document.getElementById('temperaturas-menu').style.display='block';"><i class="fa-solid fa-arrow-left"></i> Atrás</button>
                 <h2 class="form-title" id="form-title">Registro de Temperatura</h2>
                 <form id="temp-form" class="modern-form">
-                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable de la toma (nombre y apellido) *</label><input type="text" id="responsable-input" list="lista-personal" placeholder="Nombre y apellido de quien hace la toma" autocomplete="off" required oninput="setResp(this.value)"></div>
                     <div class="form-group row"><div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="fecha-input" required></div></div>
+                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable de la toma (nombre y apellido) *</label><input type="text" id="responsable-input" list="lista-personal" placeholder="Nombre y apellido de quien hace la toma" autocomplete="off" required oninput="setResp(this.value)"></div>
                     <div class="form-group"><label>Equipo a Medir</label><select id="equipo-select" required></select></div>
                     <div class="form-group row">
                         <div class="col"><label>Turno / Toma</label><select id="toma-select" required><option value="1">Toma 1 (Apertura)</option><option value="2">Toma 2 (Media tarde)</option><option value="3">Toma 3 (Cierre)</option></select></div>
@@ -172,7 +172,6 @@
                 <h2 class="form-title" id="chequeo-area-title">Chequeo de ...</h2>
                 
                 <form id="checklist-form" class="modern-form">
-                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable del chequeo (nombre y apellido) *</label><input type="text" id="chequeo-responsable" list="lista-personal" placeholder="Nombre y apellido de quien hace el chequeo" autocomplete="off" required oninput="setResp(this.value)"></div>
                     <div class="form-group row">
                         <div class="col"><label><i class="fa-regular fa-calendar-days"></i> Fecha y Hora Actual</label><input type="datetime-local" id="chequeo-fecha-input" required></div>
                         <div class="col">
@@ -184,6 +183,7 @@
                         </div>
                     </div>
                     
+                    <div class="form-group"><label><i class="fa-solid fa-id-badge"></i> Responsable del chequeo (nombre y apellido) *</label><input type="text" id="chequeo-responsable" list="lista-personal" placeholder="Nombre y apellido de quien hace el chequeo" autocomplete="off" required oninput="setResp(this.value)"></div>
                     <div id="line-items-container">
                         <!-- Items de Chequeo inyectados por JS -->
                     </div>
@@ -252,6 +252,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=7"></script>
 </body>
 </html>
