@@ -501,6 +501,23 @@ function repCambioMes() { document.getElementById('rep-desde').value = ''; docum
 function repCambioRango() { openReport(currentReportType); }
 document.getElementById('rep-mes').value = getToDayString().slice(0, 7);
 function openReport(reportType) {
+    openReportBase(reportType);
+    if (reportType === 'cierres') return;
+    const cont = document.getElementById('report-table-container');
+    if (!cont.querySelector('table')) return;
+    const tD = hooters_temp_db.filter(r => inPeriod(r.fechaFormateada)), lD = hooters_line_db.filter(r => inPeriod(r.fechaFormateada));
+    const cD = hooters_cierre_db.filter(r => inPeriod(r.fechaFormateada));
+    const nombres = [...new Set([...tD.map(r => r.usuario), ...lD.map(r => r.usuario)])].filter(Boolean);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const top = `<div style="border:2px solid #F36E21;border-radius:8px;padding:8px 12px;margin:6px 0 12px;color:#000;text-align:left;"><b>Responsable(s) de la toma:</b> ${nombres.length ? nombres.map(esc).join(', ') : '-'}<br><b>Periodo:</b> ${periodoTexto()}</div>`;
+    let firmas = `<div style="margin-top:26px;color:#000;page-break-inside:avoid;"><h3 style="text-align:left;color:#772800;">FIRMAS DE CIERRE</h3>`;
+    if (cD.length === 0) firmas += `<p style="text-align:left;color:#a00;">Sin cierres firmados en este periodo.</p>`;
+    cD.forEach(c => { firmas += `<table style="margin:8px 0;"><tr><td style="width:50%;text-align:center;"><img src="${c.firmaAux}" style="height:60px;"><br><b>${esc(c.responsable)}</b><br>Auxiliar de cocina (toma)</td><td style="width:50%;text-align:center;"><img src="${c.firmaGer}" style="height:60px;"><br><b>${esc(c.gerente)}</b><br>Gerente</td></tr><tr><td colspan="2" style="font-size:10px;">Cierre: ${c.fechaFormateada}</td></tr></table>`; });
+    cont.insertAdjacentHTML('afterbegin', top);
+    cont.insertAdjacentHTML('beforeend', firmas + '</div>');
+}
+
+function openReportBase(reportType) {
     currentReportType = reportType;
     const tempData = hooters_temp_db.filter(r => inPeriod(r.fechaFormateada));
     const lineData = hooters_line_db.filter(r => inPeriod(r.fechaFormateada));
