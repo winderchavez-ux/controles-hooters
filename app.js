@@ -502,6 +502,10 @@ function generarPDF() {
     wrap.innerHTML = `<div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #F36E21;padding-bottom:8px;margin-bottom:10px;">
         <img src="logo.png" style="height:56px;"><div><div style="font-size:18px;font-weight:bold;color:#772800;">Programa de Controles Hooters Colombia</div>
         <div style="font-size:12px;color:#444;">Periodo: ${periodoTexto()} - Generado el ${hoy} por ${currentUser ? currentUser.name : ''}</div></div></div>` + el.innerHTML;
+    // El tema oscuro pone texto blanco: forzar colores de impresión (texto negro sobre blanco)
+    wrap.querySelectorAll('*').forEach(c => { if (c.tagName !== 'IMG' && c.tagName !== 'CANVAS') { c.style.color = '#000'; c.style.backgroundColor = 'transparent'; c.style.textShadow = 'none'; c.style.boxShadow = 'none'; } });
+    wrap.querySelectorAll('h1,h2,h3').forEach(c => { c.style.color = '#772800'; });
+    { const tt = wrap.firstElementChild && wrap.firstElementChild.querySelector('div > div'); if (tt) tt.style.color = '#772800'; }
     wrap.querySelectorAll('table').forEach(t => { t.style.cssText += 'width:100%;border-collapse:collapse;font-size:11px;'; });
     wrap.querySelectorAll('th,td').forEach(c => { c.style.border = '1px solid #999'; c.style.padding = '4px 6px'; c.style.textAlign = 'left'; });
     wrap.querySelectorAll('.rojo').forEach(c => { c.style.color = 'red'; c.style.fontWeight = 'bold'; });
